@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t . -v
+python3 -B -m pg_hba_scan samples/clean.conf
+set +e
+python3 -B -m pg_hba_scan samples/pgedge-trust.conf
+rc=$?
+set -e
+if [ "$rc" -ne 1 ]; then
+  printf 'Expected pgedge-trust.conf exit 1, got %s\n' "$rc" >&2
+  exit 1
+fi
+set +e
+python3 -B -m pg_hba_scan samples/unparsed.conf
+rc=$?
+set -e
+if [ "$rc" -ne 2 ]; then
+  printf 'Expected unparsed.conf exit 2, got %s\n' "$rc" >&2
+  exit 1
+fi
