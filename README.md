@@ -1,5 +1,45 @@
 # pg-hba-scan
 
+Spot `trust` authentication, weak methods, wide-open addresses, and rules that can never match in a PostgreSQL `pg_hba.conf` file.
+
+[![Checks](https://github.com/bde-labs/pg-hba-scan/actions/workflows/checks.yml/badge.svg)](https://github.com/bde-labs/pg-hba-scan/actions/workflows/checks.yml) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue) ![Zero Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![MIT License](https://img.shields.io/badge/license-MIT-green)
+
+## Quickstart
+
+```sh
+# Run once without installing
+uvx --from git+https://github.com/bde-labs/pg-hba-scan pg-hba-scan FILE
+
+# Or install the command
+pipx install git+https://github.com/bde-labs/pg-hba-scan
+
+# Or run from a clone
+git clone https://github.com/bde-labs/pg-hba-scan.git && cd pg-hba-scan
+python3 -B -m pg_hba_scan samples/clean.conf
+bash check    # unit tests plus the sample runs
+```
+
+A clean sample (exit 0):
+
+```console
+$ python3 -B -m pg_hba_scan samples/clean.conf
+summary: 0 findings, 0 not-followed
+```
+
+A sample with findings (exit 1):
+
+```console
+$ python3 -B -m pg_hba_scan samples/pgedge-trust.conf
+trust-method line 3: local all all trust (loopback)
+trust-method line 4: host all all 127.0.0.1/32 trust (loopback)
+...
+shadowed line 10: local all app_admin scram-sha-256 (covered by line 3)
+...
+summary: 10 findings, 0 not-followed
+```
+
+## Details
+
 An offline teaching tool that checks the text of one PostgreSQL `pg_hba.conf` file. From this directory, run:
 
 ```sh
@@ -29,3 +69,7 @@ Sources:
 - [PostgreSQL: Password Authentication](https://www.postgresql.org/docs/current/auth-password.html)
 - [PostgreSQL 19 release notes](https://www.postgresql.org/docs/19/release-19.html) (md5 login warnings)
 - [PostgreSQL Docker image documentation](https://hub.docker.com/_/postgres) (`POSTGRES_HOST_AUTH_METHOD`)
+
+## Contributing
+
+Bug reports and false-positive or false-negative cases are welcome. Open an issue at https://github.com/bde-labs/pg-hba-scan/issues. For questions and ideas, use https://github.com/bde-labs/pg-hba-scan/discussions. Please use synthetic samples only.
