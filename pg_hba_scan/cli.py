@@ -1,3 +1,4 @@
+import sys
 from typing import BinaryIO, Callable, List, Optional, TextIO, Tuple
 
 from pg_hba_scan.parse import Rule, parse_text
@@ -71,3 +72,8 @@ def main(
         return 2
     stdout.write(output)
     return code
+
+
+def main_cli() -> int:
+    """Console-script entry point."""
+    return main(sys.argv[1:], sys.stdin.buffer, sys.stdout, sys.stderr)
